@@ -1,2 +1,3 @@
 .venv/
-data/notebooks/practice.ipynb
+data/
+notebooks/practice.ipynb
