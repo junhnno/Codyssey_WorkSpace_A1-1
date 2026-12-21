@@ -3,6 +3,14 @@
 거래 데이터(CSV)와 상품 이미지 데이터(IDX)를 받아
 전처리 → 피처 엔지니어링 → 요약 통계 → RFM 고객 세분화를 수행한다.
 
+매개변수화 원칙:
+    파일 경로, 날짜 형식, 열 이름, 이상치 임계값, 대치 전략, 그룹 기준 열,
+    난수 seed, RFM 구간 수, Recency 기준일을 코드에 박아 두지 않고 인자로 받는다.
+    - 재사용성: 열 이름이나 기간이 다른 거래 데이터에도 코드 수정 없이 쓸 수 있다.
+    - 실험: threshold=3.0, strategy="group_mean"처럼 값만 바꿔 결과를 비교할 수 있다.
+    - 재현성: seed를 고정하면 이미지 배정 결과가 매번 같다.
+    - 이식성: 경로를 인자로 받아 실행 위치(노트북, 스크립트)가 달라도 동작한다.
+
 사용 예:
     analyzer = DataAnalyzer("data/online_retail.csv", "data/t10k-images-idx3-ubyte.gz")
     analyzer.load_data().load_images()
@@ -21,9 +29,26 @@ import pandas as pd
 class DataAnalyzer:
     """거래·이미지 데이터를 받아 전처리, 피처 엔지니어링, 통계, RFM 분석을 수행한다.
 
-    전처리 메서드(load_data, handle_missing_values 등)는 self.df를 바꾸고 self를 돌려준다.
-    그래서 analyzer.load_data().handle_missing_values()처럼 이어서 호출할 수 있다.
-    분석 메서드(detect_outliers, summary_statistics, calculate_rfm 등)는 결과를 돌려준다.
+    메서드별 역할:
+        load_data              CSV를 읽고 날짜를 변환한다
+        load_images            IDX 이미지 파일을 (장, 행, 열) 배열로 읽는다
+        handle_missing_values  잘못된 값을 결측으로 보고 그룹 통계로 대치한다 (별칭: handle_missing)
+        detect_outliers        IQR로 이상치 여부와 정상 범위를 돌려준다
+        clip_outliers          이상치를 경계값으로 바꾼 새 열을 추가한다
+        filter_valid_sales     취소 건을 빼고 매출액(TotalPrice) 열을 추가한다
+        add_text_features      상품명 길이·단어 수 열을 추가한다
+        compute_image_features 이미지별 평균·표준편차를 벡터 연산으로 계산한다
+        add_image_features     상품마다 이미지를 배정해 이미지 피처 열을 추가한다
+        summary_statistics     평균·중앙값·표준편차·사분위수 표를 돌려준다
+        correlation            상관계수 행렬을 돌려준다
+        calculate_rfm          고객별 RFM 값·점수·세그먼트를 계산한다
+        segment_customers      R·F·M 점수로 세그먼트 이름을 정한다
+        segment_summary        세그먼트별 고객 수·평균 RFM·매출 비중을 돌려준다
+
+    전처리 메서드(load_*, handle_missing_values, filter_valid_sales, add_*)는
+    self.df를 바꾸고 self를 돌려준다. 그래서 analyzer.load_data().handle_missing_values()처럼
+    이어서 호출할 수 있다. 분석 메서드(detect_outliers, summary_statistics, calculate_rfm 등)는
+    결과를 돌려준다.
     """
 
     def __init__(self, data_path, image_path=None, date_format="%m/%d/%Y %H:%M"):
@@ -94,6 +119,10 @@ class DataAnalyzer:
         self.df = df.dropna(subset=[column])
         return self
 
+    def handle_missing(self, *args, **kwargs):
+        """handle_missing_values의 별칭."""
+        return self.handle_missing_values(*args, **kwargs)
+
     # ------------------------------------------------------------------
     # 3. 이상치 처리
     # ------------------------------------------------------------------
@@ -142,7 +171,11 @@ class DataAnalyzer:
         return self
 
     def compute_image_features(self):
-        """이미지마다 평균(밝기)과 표준편차(명암 대비)를 반복문 없이 계산한다."""
+        """이미지마다 평균(밝기)과 표준편차(명암 대비)를 반복문 없이 계산한다.
+
+        (장, 행, 열) 배열에서 axis=(1, 2)는 "이미지 한 장 단위"를 뜻한다.
+        파이썬 반복문 대신 NumPy의 C 구현이 연속된 메모리를 한 번에 훑기 때문에 빠르다.
+        """
         if self.images is None:
             raise ValueError("load_images()를 먼저 호출하세요.")
 
