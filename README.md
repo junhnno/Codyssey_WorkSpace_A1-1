@@ -86,7 +86,7 @@ curl -L -o data/t10k-images-idx3-ubyte.gz https://github.com/zalandoresearch/fas
 
 - **"requires the ipykernel package" 창이 뜰 때**: 커널이 `.venv`가 아니라 컴퓨터의 기본 파이썬으로 잡힌 것이다. `Install`을 누르지 말고 커널을 `.venv`로 바꾼다. 이미 눌렀다면 그대로 두고 커널만 바꾸면 된다.
 - **`No module named 'numpy'` 오류**: 같은 원인이다. 커널이 `.venv`인지 확인한다.
-- **macOS에서 그래프 한글이 네모로 깨질 때**: 노트북 첫 셀의 폰트가 Windows용 `Malgun Gothic`으로 되어 있다. `plt.rcParams["font.family"] = "AppleGothic"`으로 바꾼다.
+- **그래프 한글 폰트**: 노트북 첫 셀이 운영체제를 확인해 Windows는 `Malgun Gothic`, macOS는 `AppleGothic`으로 자동 설정한다. 그 외 환경(Linux 등)에서 한글이 네모로 깨지면 설치된 한글 폰트 이름으로 바꾼다.
 
 클래스만 사용할 때 (프로젝트 루트에서 실행):
 
