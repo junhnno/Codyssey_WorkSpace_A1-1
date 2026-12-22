@@ -51,19 +51,42 @@
 
 ## 실행 방법
 
-```bash
-# 1. 가상환경과 패키지
-python -m venv .venv
-source .venv/Scripts/activate      # Windows (Git Bash). macOS·Linux는 .venv/bin/activate
-pip install -r requirements.txt
+`.venv`와 `data/`는 git에 올리지 않았으므로, 처음 받았다면 아래 1\~3을 모두 한다.
 
-# 2. 데이터 내려받기
+**1. 가상환경과 패키지**
+
+```bash
+# Windows (Git Bash)
+python -m venv .venv
+source .venv/Scripts/activate
+
+# macOS·Linux
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 공통
+pip install -r requirements.txt
+```
+
+**2. 데이터 내려받기**
+
+```bash
 mkdir -p data
 curl -L -o data/online_retail.csv https://archive.ics.uci.edu/static/public/352/data.csv
 curl -L -o data/t10k-images-idx3-ubyte.gz https://github.com/zalandoresearch/fashion-mnist/raw/master/data/fashion/t10k-images-idx3-ubyte.gz
 ```
 
-3. `notebooks/analysis_report.ipynb`를 열고 커널을 `.venv`로 선택한 뒤 `Restart` → `Run All`
+**3. 노트북 실행**
+
+1. VS Code에서 `notebooks/analysis_report.ipynb`를 연다.
+2. 오른쪽 위 커널 선택에서 `.venv`를 고른다. 목록에 없으면 VS Code를 다시 시작한다.
+3. `Restart` → `Run All`
+
+자주 막히는 곳
+
+- **"requires the ipykernel package" 창이 뜰 때**: 커널이 `.venv`가 아니라 컴퓨터의 기본 파이썬으로 잡힌 것이다. `Install`을 누르지 말고 커널을 `.venv`로 바꾼다. 이미 눌렀다면 그대로 두고 커널만 바꾸면 된다.
+- **`No module named 'numpy'` 오류**: 같은 원인이다. 커널이 `.venv`인지 확인한다.
+- **macOS에서 그래프 한글이 네모로 깨질 때**: 노트북 첫 셀의 폰트가 Windows용 `Malgun Gothic`으로 되어 있다. `plt.rcParams["font.family"] = "AppleGothic"`으로 바꾼다.
 
 클래스만 사용할 때 (프로젝트 루트에서 실행):
 
