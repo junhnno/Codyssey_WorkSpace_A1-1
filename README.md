@@ -86,36 +86,6 @@ curl -L -o data/t10k-images-idx3-ubyte.gz https://github.com/zalandoresearch/fas
 
 - **"requires the ipykernel package" 창이 뜰 때**: 커널이 `.venv`가 아니라 컴퓨터의 기본 파이썬으로 잡힌 것이다. `Install`을 누르지 말고 커널을 `.venv`로 바꾼다. 이미 눌렀다면 그대로 두고 커널만 바꾸면 된다.
 - **`No module named 'numpy'` 오류**: 같은 원인이다. 커널이 `.venv`인지 확인한다.
-- **그래프 한글이 네모(□)로 깨질 때**: 한글 폰트 이름이 운영체제마다 달라서 생긴다(Windows는 `Malgun Gothic`, macOS는 `AppleGothic`). 노트북의 **첫 번째 코드 셀**(터미널이 아니다) 내용을 전부 지우고 아래 코드를 그대로 붙여 넣은 뒤 `Restart` → `Run All`을 한다. Windows와 macOS 어디서든 자동으로 맞는 폰트를 쓴다.
-
-```python
-# [하려는 것] 이 노트북에서 쓸 도구를 불러오고 그래프 설정을 맞춘다.
-# [왜] 아래 셀들이 전부 이 도구를 쓰므로 맨 처음 한 번 실행해야 한다.
-
-# 표준 라이브러리
-import gzip                 # .gz 압축 파일 읽기
-import time                 # 실행 시간 측정
-from pathlib import Path    # 폴더 경로 다루기
-import platform             # 운영체제 확인 (한글 폰트 선택용)
-
-# 분석 라이브러리
-import numpy as np   # 배열 계산 (np라는 별명으로 사용)
-import pandas as pd   # 표 데이터 다루기 (pd)
-import matplotlib.pyplot as plt   # 그래프 그리기. pyplot = Matplotlib의 그리기 명령 모음 (plt)
-import seaborn as sns   # 통계 차트를 짧은 코드로 (sns, Matplotlib 기반)
-
-# 그래프 한글 폰트 설정 (운영체제마다 기본 한글 폰트가 달라서 나눠 지정, 안 하면 한글이 네모로 깨짐)
-if platform.system() == "Darwin":                  # macOS
-    plt.rcParams["font.family"] = "AppleGothic"
-else:                                              # Windows
-    plt.rcParams["font.family"] = "Malgun Gothic"
-plt.rcParams["axes.unicode_minus"] = False   # 마이너스 기호 깨짐 방지
-
-# 차트를 저장할 폴더 (README에서 사용)
-Path("../images").mkdir(exist_ok=True)
-```
-
-Linux 등 다른 환경이면 `else` 아래의 폰트 이름을 설치된 한글 폰트(예: `"NanumGothic"`)로 바꾼다.
 
 클래스만 사용할 때 (프로젝트 루트에서 실행):
 
